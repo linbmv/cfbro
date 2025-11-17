@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌐 WARP集成指纹伪装工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌐 WARP集成指纹伪装工具</h1>
+            <p class="subtitle">基于Cloudflare Workers的真实IP伪装和隐私保护</p>
+            <div class="api-status">
+                <span class="status-indicator" id="apiStatus"></span>
+                <span id="apiStatusText">检测API状态...</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- 控制面板 -->
+            <section class="control-panel">
+                <div class="status-card">
+                    <h3>🚀 控制中心</h3>
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">
+                            <span class="btn-icon">▶️</span>
+                            启动WARP伪装
+                        </button>
+                        <button id="stopBtn" class="btn btn-danger" disabled>
+                            <span class="btn-icon">⏹️</span>
+                            停止伪装
+                        </button>
+                    </div>
+                    <div class="status-indicator">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusText">未启动</span>
+                    </div>
+                </div>
+
+                <!-- WARP状态 -->
+                <section class="warp-card">
+                    <h3>🌐 Cloudflare WARP 状态</h3>
+                    <div class="warp-info">
+                        <div class="info-item">
+                            <label>连接状态:</label>
+                            <span id="warpStatus" class="warp-status">检测中...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>当前节点:</label>
+                            <span id="warpNode">检测中...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>真实IP:</label>
+                            <span id="realIP">检测中...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>地理位置:</label>
+                            <span id="location">检测中...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>数据中心:</label>
+                            <span id="datacenter">检测中...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 当前身份信息 -->
+                <section class="identity-card">
+                    <h3>🆔 当前伪装身份</h3>
+                    <div class="identity-info" id="identityInfo">
+                        <div class="info-item">
+                            <label>浏览器版本:</label>
+                            <span id="currentUA">等待启动...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>操作系统:</label>
+                            <span id="currentOS">等待启动...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>显卡型号:</label>
+                            <span id="currentGPU">等待启动...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>CPU核心:</label>
+                            <span id="currentCPU">等待启动...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>内存大小:</label>
+                            <span id="currentMemory">等待启动...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>代理节点:</label>
+                            <span id="currentProxy">等待启动...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 节点选择 -->
+                <section class="node-card">
+                    <h3>🌍 WARP节点选择</h3>
+                    <div class="node-selector">
+                        <select id="nodeSelect" class="node-select">
+                            <option value="">自动选择</option>
+                        </select>
+                        <button id="switchNode" class="btn btn-secondary">切换节点</button>
+                    </div>
+                    <div class="node-list" id="nodeList">
+                        <!-- 节点列表将动态加载 -->
+                    </div>
+                </section>
+
+                <!-- 设置面板 -->
+                <section class="settings-card">
+                    <h3>⚙️ 高级设置</h3>
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label for="rotationInterval">轮换间隔 (分钟):</label>
+                            <input type="number" id="rotationInterval" value="5" min="1" max="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="autoRotate">
+                                <input type="checkbox" id="autoRotate" checked>
+                                自动轮换身份
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="randomProxy">
+                                <input type="checkbox" id="randomProxy" checked>
+                                随机代理节点
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="useWarp">
+                                <input type="checkbox" id="useWarp" checked>
+                                使用Cloudflare WARP
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="stealthMode">
+                                <input type="checkbox" id="stealthMode">
+                                隐身模式 (高级)
+                            </label>
+                        </div>
+                        <button id="applySettings" class="btn btn-secondary">应用设置</button>
+                    </div>
+                </section>
+
+                <!-- 统计信息 -->
+                <section class="stats-card">
+                    <h3>📊 运行统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="rotationCount">0</div>
+                            <div class="stat-label">身份轮换次数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="runTime">00:00:00</div>
+                            <div class="stat-label">运行时间</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="nextRotation">--:--</div>
+                            <div class="stat-label">下次轮换</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="dataUsage">0 MB</div>
+                            <div class="stat-label">数据流量</div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 日志面板 -->
+            <section class="log-panel">
+                <h3>📝 操作日志</h3>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry">系统就绪，等待启动...</div>
+                </div>
+                <div class="log-controls">
+                    <button id="clearLogs" class="btn btn-secondary">清空日志</button>
+                    <button id="exportLogs" class="btn btn-secondary">导出日志</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>🛡️ 基于Cloudflare Workers + WARP的专业隐私保护工具</p>
+            <p>⚡ 全球CDN加速 | 🌍 200+节点覆盖 | 🔒 企业级安全</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

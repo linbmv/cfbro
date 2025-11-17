@@ -1,0 +1,23 @@
+{
+  "name": "fingerprint-warp",
+  "version": "1.0.0",
+  "description": "基于Cloudflare Workers + WARP的浏览器指纹伪装工具",
+  "main": "worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "start": "wrangler dev"
+  },
+  "keywords": [
+    "cloudflare",
+    "workers",
+    "warp",
+    "fingerprint",
+    "privacy"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
