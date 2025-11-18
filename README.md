@@ -1,5 +1,7 @@
 # 🌐 Cloudflare WARP 集成部署指南
 
+[![Deploy with Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?repo=https://github.com/linbmv/cfbro.git&branch=main&workers-root=./&build-command=&&pages-root=./public)
+
 ## 📋 项目概述
 
 这是一个真正的浏览器指纹伪装工具，通过Cloudflare Workers + WARP实现真实的IP伪装和隐私保护。

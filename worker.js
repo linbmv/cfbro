@@ -192,22 +192,42 @@ async function handleStaticRequest(request, env) {
     const url = new URL(request.url);
     let path = url.pathname;
 
-    // 默认返回index.html
+    // 1. 如果是根路径，则映射到 /public/index.html
     if (path === '/') {
-        path = '/index.html';
+        path = '/public/index.html';
+    }
+    // 2. 如果请求的是根目录下的文件（如 script.js），也从 public 提供
+    else if (!path.startsWith('/public/')) {
+        const potentialAssetPath = '/public' + path;
+        // 简单检查一下常见的前端资源
+        if (potentialAssetPath.endsWith('.js') || potentialAssetPath.endsWith('.css') || potentialAssetPath.endsWith('.html')) {
+            path = potentialAssetPath;
+        }
     }
 
-    // 从ASSETS绑定获取文件
     try {
-        const asset = await env.ASSETS.fetch(new URL(path, url.origin));
+        // 从ASSETS绑定获取文件
+        // 注意：一键部署时，env.ASSETS 会由Cloudflare自动提供
+        const asset = await env.ASSETS.fetch(new URL(path, request.url));
 
-        if (asset.status === 404) {
-            // 404时返回index.html (SPA支持)
-            return await env.ASSETS.fetch(new URL('/index.html', url.origin));
+        // 如果文件找不到，并且是HTML请求，则返回SPA入口
+        if (asset.status === 404 && url.pathname.endsWith('/')) {
+            const spaIndex = await env.ASSETS.fetch(new URL('/public/index.html', request.url));
+            if (spaIndex.status === 200) {
+                return spaIndex;
+            }
         }
 
         return asset;
-    } catch (error) {
+    } catch (e) {
+        // 如果 env.ASSETS 不可用（例如在本地测试时没有配置）
+        // 我们可以返回一个更友好的错误提示
+        if (e.message.includes("ASSETS")) {
+            return new Response(
+                '静态资源服务 (ASSETS) 未配置。请确保您的 wrangler.toml 或 Cloudflare Pages 项目设置正确。',
+                { status: 500 }
+            );
+        }
         return new Response('File not found', { status: 404 });
     }
 }
